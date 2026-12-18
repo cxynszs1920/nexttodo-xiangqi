@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>中国象棋</title>
+  </head>
+  <body>
+    <main>
+      <header class="head">
+        <div class="title">
+          <span class="brand" aria-hidden="true">♟</span>
+          <div>
+            <h1 id="title">中国象棋</h1>
+            <p id="subtitle">运筹帷幄，决胜千里</p>
+          </div>
+        </div>
+        <div class="score" id="score"></div>
+      </header>
+
+      <div class="status-bar" id="status"></div>
+
+      <section class="board-card">
+        <div class="board" id="board">
+          <svg class="grid" id="grid" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+          <div class="layer" id="layer"></div>
+        </div>
+        <div class="captured-row" id="captured"></div>
+      </section>
+
+      <div class="xq-actions" id="toolbar">
+        <button class="xq-btn xq-btn--tonal" id="new" type="button"></button>
+        <button class="xq-btn xq-btn--filled" id="undo" type="button"></button>
+        <button class="xq-btn xq-btn--filled" id="hint" type="button"></button>
+        <button class="xq-btn xq-btn--outline" id="resign" type="button"></button>
+      </div>
+
+      <section class="settings">
+        <nt-segmented id="mode"><option value="ai"></option><option value="pvp"></option></nt-segmented>
+        <nt-segmented id="difficulty"><option value="easy"></option><option value="medium"></option><option value="hard"></option></nt-segmented>
+        <nt-segmented id="human"><option value="red"></option><option value="black"></option></nt-segmented>
+        <div class="sound-row">
+          <span id="sound-label"></span>
+          <nt-switch id="sound"></nt-switch>
+        </div>
+      </section>
+
+      <section class="moves-card">
+        <div class="moves-head" id="moves-head"></div>
+        <div class="moves" id="moves"></div>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

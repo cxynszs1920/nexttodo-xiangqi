@@ -1,0 +1,11 @@
+{
+  "name": { "zh": "中国象棋", "en": "Chinese Chess" },
+  "description": { "zh": "在 NextTodo 里下中国象棋，支持人机对战、悔棋、提示与棋谱", "en": "Play Chinese Chess in NextTodo, with AI, undo, hints and move records" },
+  "author": { "name": "cxynszs1920", "url": "https://github.com/cxynszs1920" },
+  "version": "1.0.0",
+  "api": "1.0",
+  "categories": ["tool", "focus"],
+  "icon": "icon.svg",
+  "screens": ["phone", "computer"],
+  "pages": [{ "id": "xiangqi", "title": { "zh": "中国象棋", "en": "Chinese Chess" }, "icon": "icon.svg", "file": "index.html" }]
+}

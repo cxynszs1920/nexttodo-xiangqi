@@ -1,0 +1,345 @@
+/* 中国象棋 — 界面样式。棋盘为自绘矢量内容，控件与配色跟随 NextTodo 主题。
+   棋盘/棋子的固有色通过 JS 注入到 --xq-* 自定义属性（游戏内容色，不写死在 CSS 里）。 */
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(var(--nt-space) * 2) var(--nt-space) calc(var(--nt-space) * 4);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--nt-space) * 1.5);
+  font-family: var(--nt-font);
+  color: var(--nt-text);
+}
+
+/* ---------- 顶部 ---------- */
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nt-space);
+}
+.title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand {
+  font-size: 30px;
+  line-height: 1;
+  color: var(--nt-primary);
+  filter: drop-shadow(0 2px 3px var(--nt-press));
+}
+.title h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: var(--nt-font-weight, 700);
+  letter-spacing: 2px;
+}
+.title p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--nt-text-variant);
+  letter-spacing: 1px;
+}
+.score {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.score .chip {
+  background: var(--nt-group);
+  border-radius: var(--nt-radius-small, 12px);
+  padding: 6px 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--nt-text-variant);
+  box-shadow: var(--nt-card-edge);
+}
+.score .chip b { color: var(--nt-text); font-size: 15px; }
+
+/* ---------- 状态条 ---------- */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--nt-radius);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge);
+  font-size: 14px;
+  font-weight: 600;
+}
+.turn-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  flex: 0 0 auto;
+  box-shadow: inset 0 -2px 3px var(--xq-shadow-strong), 0 1px 2px var(--nt-press);
+}
+.turn-dot.red { background: var(--xq-red); }
+.turn-dot.black { background: var(--xq-black); }
+.status-bar .think { color: var(--nt-primary); }
+.status-bar .over-red { color: var(--xq-red); }
+.status-bar .over-black { color: var(--nt-text); }
+.status-bar .check { color: var(--nt-error); animation: blink 1s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .45; } }
+
+/* ---------- 棋盘 ---------- */
+.board-card {
+  border-radius: var(--nt-radius);
+  background: var(--nt-group);
+  padding: calc(var(--nt-space) * 1.2);
+  box-shadow: var(--nt-card-edge);
+}
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--xq-gloss), transparent 60%),
+    repeating-linear-gradient(92deg, var(--xq-grain) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, var(--xq-wood-1), var(--xq-wood-2) 48%, var(--xq-wood-3));
+  box-shadow:
+    inset 0 0 0 5px var(--xq-frame),
+    inset 0 0 0 7px var(--xq-rim),
+    inset 0 0 22px var(--xq-shadow-strong),
+    0 4px 14px var(--nt-press);
+  touch-action: manipulation;
+}
+.grid { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.layer { position: absolute; inset: 0; }
+
+/* 棋子 */
+.piece {
+  position: absolute;
+  width: 10.6%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 38% 30%, var(--xq-piece-hi) 0%, var(--xq-piece-cream) 46%, var(--xq-piece-lo) 100%);
+  border: 1.5px solid var(--xq-piece-edge);
+  box-shadow:
+    0 3px 0 var(--xq-piece-side),
+    0 5px 7px var(--xq-shadow-strong),
+    inset 0 0 0 3px var(--xq-piece-rim),
+    inset 0 -3px 6px var(--xq-shadow-mid);
+  transition: box-shadow .14s ease, filter .14s ease;
+  z-index: 2;
+}
+.piece::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: .62;
+  pointer-events: none;
+}
+.piece .glyph {
+  font-family: "STKaiti", "KaiTi", "Songti SC", "SimSun", serif;
+  font-size: clamp(18px, 5.2vw, 30px);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 0 var(--xq-piece-rim);
+  pointer-events: none;
+}
+.piece.red { color: var(--xq-red); }
+.piece.black { color: var(--xq-black); }
+
+.piece.selected {
+  filter: brightness(1.06);
+  box-shadow:
+    0 3px 0 var(--xq-piece-side),
+    0 0 0 3px var(--nt-primary),
+    0 0 16px 3px var(--nt-primary),
+    inset 0 0 0 3px var(--xq-piece-rim);
+  z-index: 5;
+}
+.piece.checked {
+  box-shadow:
+    0 3px 0 var(--xq-piece-side),
+    0 0 0 3px var(--nt-error),
+    0 0 18px 4px var(--nt-error),
+    inset 0 0 0 3px var(--xq-piece-rim);
+  animation: blink 1.1s ease-in-out infinite;
+  z-index: 5;
+}
+.piece.hint-from { box-shadow: 0 3px 0 var(--xq-piece-side), 0 0 0 3px var(--nt-warn), inset 0 0 0 3px var(--xq-piece-rim); }
+.piece.hint-to { box-shadow: 0 3px 0 var(--xq-piece-side), 0 0 0 3px var(--nt-success), inset 0 0 0 3px var(--xq-piece-rim); }
+
+/* 上一步位置标记 */
+.mark {
+  position: absolute;
+  width: 11%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px dashed var(--xq-mark);
+  pointer-events: none;
+  z-index: 1;
+}
+.mark.to { border-style: solid; border-color: var(--xq-mark-soft); }
+
+/* 可落点提示 */
+.target {
+  position: absolute;
+  width: 9%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.target::before {
+  content: "";
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--nt-primary);
+  opacity: .55;
+  box-shadow: 0 0 8px var(--nt-primary);
+}
+.target.capture {
+  width: 10.6%;
+  border: 3px solid var(--xq-red);
+  box-shadow: 0 0 10px var(--xq-capture-glow), inset 0 0 10px var(--xq-capture-glow);
+}
+.target.capture::before { display: none; }
+.target:active { transform: translate(-50%, -50%) scale(.9); }
+
+/* 被吃的棋子 */
+.captured-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 4px 0;
+}
+.cap-group { display: flex; align-items: center; gap: 5px; margin-right: 8px; }
+.cap-label { font-size: 11px; color: var(--nt-text-variant); }
+.cap {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+  font-size: 13px; font-weight: 700;
+  background: radial-gradient(circle at 38% 30%, var(--xq-piece-hi), var(--xq-piece-cream) 60%, var(--xq-piece-lo));
+  border: 1px solid var(--xq-piece-edge);
+  box-shadow: 0 1px 2px var(--xq-shadow-mid), inset 0 0 0 2px var(--xq-piece-rim);
+  opacity: .9;
+}
+.cap.red { color: var(--xq-red); }
+.cap.black { color: var(--xq-black); }
+
+/* ---------- 工具栏与设置 ---------- */
+/* 四按钮等宽等高，间距计入总宽；左右内边距与棋盘卡片一致，使按钮总宽正好等于棋盘宽。
+   用原生 button + 独立类名，避免宿主组件样式覆盖尺寸。配色全部引用主题变量。 */
+.xq-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-inline: calc(var(--nt-space) * 1.2);
+}
+.xq-btn {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 0 4px;
+  border-radius: var(--nt-radius-small, 12px);
+  font-family: var(--nt-font);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: filter .15s ease, opacity .15s ease;
+}
+.xq-btn:active { filter: brightness(.92); }
+.xq-btn--tonal {
+  border: 1px solid transparent;
+  background: var(--nt-secondary-container, var(--nt-group));
+  color: var(--nt-on-secondary-container, var(--nt-primary));
+}
+.xq-btn--filled {
+  border: 1px solid transparent;
+  background: var(--nt-primary);
+  color: var(--nt-on-primary);
+}
+.xq-btn--outline {
+  border: 1px solid var(--nt-outline-variant);
+  background: transparent;
+  color: var(--nt-primary);
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--nt-radius);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge);
+}
+.settings nt-segmented { width: 100%; }
+.sound-row {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 14px; color: var(--nt-text-variant);
+  padding-top: 2px;
+}
+
+/* ---------- 棋谱 ---------- */
+.moves-card {
+  border-radius: var(--nt-radius);
+  background: var(--nt-group);
+  box-shadow: var(--nt-card-edge);
+  overflow: hidden;
+}
+.moves-head {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nt-text-variant);
+  border-bottom: 1px solid var(--nt-outline-variant);
+}
+.moves {
+  max-height: 190px;
+  overflow-y: auto;
+  padding: 6px 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.mv-row {
+  display: grid;
+  grid-template-columns: 30px 1fr 1fr;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.mv-row:last-child { background: var(--nt-selection); color: var(--nt-on-selection); }
+.mv-no { color: var(--nt-text-variant); font-size: 11px; align-self: center; }
+.mv-red { color: var(--xq-red); font-family: "STKaiti", "KaiTi", serif; font-size: 15px; font-weight: 600; }
+.mv-black { color: var(--nt-text); font-family: "STKaiti", "KaiTi", serif; font-size: 15px; font-weight: 600; }
+.mv-empty { opacity: .25; }
+
+@media (min-width: 520px) {
+  .title h1 { font-size: 27px; }
+  .piece .glyph { font-size: 32px; }
+}
